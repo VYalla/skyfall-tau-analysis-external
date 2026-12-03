@@ -170,7 +170,8 @@
       '<input id="s1-' + a + '" type="range" min="' + LIM[a][0] + '" max="' + LIM[a][1] + '" step="' + step + '" value="' + LIM[a][1] + '"></div>' +
       '<input id="n1-' + a + '" type="number" step="any" value="' + LIM[a][1] + '"> <span>' + u + '</span></div>';
   }
-  html += '<button id="b-reset">Reset box</button></div>';
+  html += '<div class="rx-row"><b>Box opacity</b><input id="b-op" type="range" min="0.1" max="1" step="0.05" value="1" style="width:200px;accent-color:#cb181d"> <span>(lower it to see rays inside the box)</span></div>' +
+          '<button id="b-reset">Reset box</button></div>';
   html += '<div class="rx-panel"><h3>Ray <small>(or click a box face to set the origin)</small></h3><div class="rx-ray">' +
     '<label>Origin lat (°N)<input id="o-lat" type="number" step="any" value="' + C.ray[0] + '"></label>' +
     '<label>Origin lon (°E)<input id="o-lon" type="number" step="any" value="' + C.ray[1] + '"></label>' +
@@ -217,6 +218,7 @@
   $('b-trace').addEventListener('click', () => addRay(+$('o-lat').value, +$('o-lon').value, +$('o-z').value,
                                                       +$('o-ang').value, $('o-conv').value, +$('o-az').value));
   $('b-clear').addEventListener('click', clearRays);
+  $('b-op').addEventListener('input', () => Plotly.restyle(gd, { opacity: +$('b-op').value }, [0, 1, 2, 3, 4, 5]));
   for (const id of ['o-lat', 'o-lon', 'o-z']) $(id).addEventListener('change', updateOrigin);
   gd.on('plotly_click', e => {
     const p = e.points && e.points[0];
