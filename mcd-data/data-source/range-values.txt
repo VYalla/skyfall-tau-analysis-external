@@ -1,0 +1,23 @@
+COORDINATES: 
+- MARS – Arcadia Planitia: 
+
+Northmost Latitude      64.17 °
+Southmost Latitude      33.87 °
+Eastmost Longitude      210.43 °
+Westmost Longitude      165.86 °
+
+
+HEIGHT: [0,1300m]
+
+RESOULTION: 
+- whatever the MCD RESOULTION is, it gives us singular values for a location (idk how those are derived)
+
+https://www-mars.lmd.jussieu.fr/mcd_python/ 
+
+VARAIBLES FROM MCD:
+- Dust mass mixing ratio (kg/kg) 
+- Atmospheric density (kg/m3) 
+
+
+TIME: all available range 
+

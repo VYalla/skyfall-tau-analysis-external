@@ -1,0 +1,3 @@
+want to make a 3d graph which has axis of lat, log of AP, and z axis of height from 0 to 1300m about surface, with colored values with the Bext. 
+
+then, I want to calcuate the tau by intergrating it from some location, pointing down, at 10 degree, and at 30 degree. this is ray tracing. tau is intergation from surface to z over the Bext dz. I want to make a script to run these ray tracings, and the script should make the graph above with the trace drawn on it. 

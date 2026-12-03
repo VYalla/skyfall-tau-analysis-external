@@ -1,0 +1,11 @@
+# Mars Climate Database distribution (11 GB, licensed separately; obtain from LMD)
+mcd-data/MCD_6.2/
+mcd-data/MCD_6.2.tar.gz
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor / office lock files
+*.swp
+.~lock.*#
