@@ -13,7 +13,7 @@ horizontal, over a spherical Mars, for a column beta(h):
 limit is tau = tau_vertical / sin(theta).
 
 Input : ../../mcd-data/extinction-coeffient-profile/bext_arcadia.nc
-Output: fig1..fig4 PNGs, tau_tables.csv, tau_max_conditions.csv, printed summary
+Output: fig1..fig5 PNGs, tau_tables.csv, tau_max_conditions.csv, printed summary
 Run inside the `mcd` conda env:  python tau_analysis.py
 """
 import os
@@ -286,6 +286,39 @@ def main():
                  f"(64 locations × 72 Ls × 12 local times)")
     a2.legend()
     fig.savefig(os.path.join(HERE, "fig4_max_tau.png"), dpi=140)
+
+    # Fig 5: like 4a, but for every starting height; one panel each for min / mean / max
+    z_lines = np.arange(100.0, Z_TOP + 1e-9, 100.0)
+    znorm = matplotlib.colors.Normalize(vmin=0.0, vmax=Z_TOP)
+    zcmap = LinearSegmentedColormap.from_list("zreds", REDS(np.linspace(0.25, 1.0, 256)))
+    fig, axs = plt.subplots(1, 3, figsize=(18, 6), sharey=True, constrained_layout=True)
+    for ax, (name, arr) in zip(axs, (("Minimum", tmin), ("Mean", tavg), ("Maximum", tmax))):
+        for z in z_lines:
+            k = int(np.argmin(np.abs(Z0S - z)))
+            ax.plot(ANGLES, arr[:, k], color=zcmap(znorm(z)), lw=2 if z == Z_TOP else 1.4)
+        for a, c in ((10, "#0050ff"), (30, "#00a651")):
+            j = ia[a]
+            ax.axvline(a, color=c, lw=1, ls="--", alpha=0.7)
+            ax.plot(a, arr[j, iz_top], "o", color=c, ms=6, zorder=5)
+            ax.annotate(f"{a}°, 1300 m: {arr[j, iz_top]:.3f}", (a, arr[j, iz_top]),
+                        textcoords="offset points", xytext=(6, 6), fontsize=10, color=c,
+                        weight="bold")
+        ax.set_xscale("log")
+        ax.set_yscale("log")
+        ax.set_xticks([2, 3, 5, 10, 20, 30, 45, 60, 90])
+        ax.get_xaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
+        ax.get_xaxis().set_minor_formatter(matplotlib.ticker.NullFormatter())
+        ax.set_xlabel("ray angle below horizontal (°)")
+        ax.set_title(f"{name} over all locations, seasons, times")
+        ax.grid(alpha=0.3, which="both")
+    axs[0].set_ylabel("τ (0.67 µm)")
+    sm = matplotlib.cm.ScalarMappable(norm=znorm, cmap=zcmap)
+    cb = fig.colorbar(sm, ax=axs, pad=0.01, ticks=z_lines[1::2].tolist() + [0])
+    cb.set_label("starting height z₀ (m); lines every 100 m")
+    fig.suptitle("Fig 5. Slant τ vs angle and starting height over Arcadia Planitia: "
+                 f"minimum, mean and maximum of {tau_top[10].size:,} MCD columns",
+                 fontsize=13)
+    fig.savefig(os.path.join(HERE, "fig5_tau_angle_altitude_minmeanmax.png"), dpi=140)
 
     # ---------- summary ----------
     pd.set_option("display.width", 200)

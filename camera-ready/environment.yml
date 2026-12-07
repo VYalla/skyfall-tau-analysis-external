@@ -1,0 +1,20 @@
+# conda env create -f environment.yml && conda activate mcd
+name: mcd
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy>=2
+  - scipy>=1.13          # RegularGridInterpolator(method="pchip")
+  - xarray
+  - netcdf4
+  - pandas
+  - matplotlib
+  - plotly
+  - python-kaleido       # PNG export of the 3D figure (optional)
+  # only for steps 00-01 (building the MCD Fortran interface):
+  - gfortran
+  - netcdf-fortran
+  - meson
+  - ninja
+  - pkg-config

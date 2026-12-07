@@ -193,6 +193,57 @@ Ray from z₀ = 1300 m. The minimum, mean and maximum are over all 55,296
   fall below 0.552. The largest value, 0.851, is about 2.3× the typical value.
   At 30° the median is 0.124, the 95th percentile 0.191 and the maximum 0.294.
 
+### Minimum, mean and maximum by angle and starting height (Fig 5)
+
+![Fig 5](fig5_tau_angle_altitude_minmeanmax.png)
+
+This is Fig 4a extended to every starting height. Each panel shows τ against
+angle, with one line for each z₀ from 100 to 1300 m in steps of 100 m. Each
+panel takes one statistic over all 55,296 cases: the minimum, the mean or the
+maximum. The three panels share a y-axis, so they can be compared directly.
+
+- **Mean and maximum.** The lines are evenly spaced, so τ grows almost
+  linearly with z₀, as in Fig 3.
+- **Minimum.** The lines spread apart at low z₀: from 100 m the minimum is
+  about 20× below the mean, against about 4× from 1300 m. In the cleanest
+  cases the lowest ~200 m holds much less dust than the air above it.
+- In the maximum panel every point comes from the same column (Ls 225°,
+  08 h, 37.5°N 180°E). The minimum and mean panels summarise all cases and do
+  not follow any single column.
+
+### Exponential profile β(z) = b₀·e^(−z/H) (Fig 6, `tau_exponential.py`)
+
+![Fig 6](fig6_tau_exponential_minmeanmax.png)
+![Fig 6b](fig6b_exponential_fit.png)
+
+Fig 6 repeats Fig 5, with one change: each MCD column's profile is replaced by
+a single exponential fitted to it.
+
+- **How the fit was made.** It is a least-squares fit of log β against height,
+  on the 1 m interpolated column from 0 to 1300 m, so every metre counts
+  equally.
+- **Fitted values.** The median scale height is H ≈ 4.9 km. The fit to the
+  mean column gives b₀ = 0.056 km⁻¹ and H = 4.3 km.
+- **Fit quality.** The median RMS error is 2.8% and the 95th percentile is
+  12%. In 2% of columns β increases with height, which gives H < 0; those fits
+  were kept as they are.
+- **Calculation and check.** τ uses the same spherical weights as before. For
+  a flat Mars it has the closed form τ = b₀H(1 − e^(−z₀/H)) / sin θ, which
+  agrees with the matrix result to within 0.1% at 30°.
+
+From z₀ = 1300 m the exponential profile reproduces the MCD-profile τ closely:
+
+| From 1300 m | Exponential: min / mean / max | MCD profile: min / mean / max |
+|---|---|---|
+| 10° | 0.103 / 0.366 / 0.839 | 0.103 / 0.367 / 0.851 |
+| 30° | 0.035 / 0.126 / 0.290 | 0.036 / 0.127 / 0.294 |
+
+The exponential cannot represent the dust spike in the lowest ~200 m of the
+dustiest columns (Fig 6b, left), or the dust-depleted surface layer of the
+cleanest ones. So it is accurate for rays starting near the top of the domain,
+but wrong for low starting heights. From 100 m it gives about half the maximum
+τ of the MCD profile, and up to about 6× the minimum.
+
 ## Caveats
 
 - **Climatology only.** The MCD climatology is an average year. It does not
@@ -219,7 +270,8 @@ Ray from z₀ = 1300 m. The minimum, mean and maximum are over all 55,296
 ```bash
 conda activate mcd
 cd graph-src/tau-analysis
-python tau_analysis.py > run_output.txt     # ~20 s; writes fig1..fig4, CSVs
+python tau_analysis.py > run_output.txt     # ~20 s; writes fig1..fig5, CSVs
+python tau_exponential.py > run_output_exponential.txt   # ~15 s; fig6, fig6b, fits CSV
 ```
 
 Other related files:
