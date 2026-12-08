@@ -60,6 +60,10 @@ figures/                     reference outputs
 - `mcd/interfaces/python/`: the Python interface. It contains a `fmcd` module
   prebuilt for Linux and Python 3.11.
 
+In the GitHub repository, `MCD_6.2/data/` and `MCD_6.2/doc/` are stored with
+Git LFS. Install it (`git lfs install`) before cloning, or run `git lfs pull`
+afterwards. Without it, those files are small pointer files.
+
 The MCD is free for scientific use if its origin is credited and LMD is kept
 informed. Commercial use needs their authorisation. See
 `MCD_6.2/COPYRIGHT.html`.

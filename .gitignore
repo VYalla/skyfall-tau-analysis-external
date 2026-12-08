@@ -10,6 +10,6 @@ __pycache__/
 *.swp
 .~lock.*#
 
-# camera-ready: full MCD copy and the full zip are too large for GitHub (files > 100 MB)
-camera-ready/MCD_6.2/
+# camera-ready: MCD data goes through Git LFS (.gitattributes); the full zip is
+# over the 2 GB per-file LFS limit and duplicates the folder, so it stays local
 camera-ready-full.zip

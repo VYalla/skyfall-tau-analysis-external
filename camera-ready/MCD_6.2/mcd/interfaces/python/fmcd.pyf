@@ -1,0 +1,716 @@
+!    -*- f90 -*-
+! Note: the context of this file is case sensitive.
+
+python module fmcd ! in 
+    interface  ! in :fmcd
+        module mcd_var ! in :fmcd:tmp.MCD.F90
+            real dimension(64,49,1) :: taborog
+            real dimension(64,49,1) :: tabsubstd
+            real dimension(64,49,1) :: tabareo
+            real dimension(64,49,1) :: tabz0
+            real :: z_0
+            real dimension(64,49,1) :: tabti
+            real :: thermal_inertia
+            real dimension(64,49,1) :: tabga
+            real :: ground_albedo
+            real dimension(64,49,1) :: tabwc
+            real :: water_cap
+            real dimension(64,49,12,28) :: var_2d
+            real dimension(64,49,12,28) :: var_2d2
+            real dimension(64,49,73,12,21) :: var_3d
+            real dimension(64,49,73,12,21) :: var_3d2
+            real dimension(64,49,3) :: varrms2d
+            real dimension(64,49,3) :: varrms2d2
+            real dimension(64,49,73,5) :: varrms3d
+            real dimension(64,49,73,5) :: varrms3d2
+            real dimension(64,49,73,6) :: vararms3d
+            real dimension(64,49,73,6) :: vararms3d2
+            real dimension(24) :: tabeonormu
+            real dimension(24) :: tabeonormv
+            real dimension(24) :: tabeonormt
+            real dimension(24) :: tabeonormp
+            real dimension(24,669,200) :: tabpcsmth
+            real dimension(24,669,200) :: tabpc
+            real dimension(32,24,200) :: tabeops
+            real dimension(32,24,73,200) :: tabeot
+            real dimension(32,24,73,200) :: tabeou
+            real dimension(32,24,73,200) :: tabeov
+            logical, parameter,optional :: output_messages=.true.
+            integer, parameter,optional :: out=6
+            real, parameter,optional :: g0=3.7257964
+            real, parameter,optional :: a0=3396000.0
+            real, parameter,optional :: pref=610.0
+            real, parameter,optional :: solar_const=1370.0
+            integer, parameter,optional :: dimlon=64
+            integer, parameter,optional :: dimlat=49
+            integer, parameter,optional :: dimlevs=73
+            integer, parameter,optional :: dimuti=12
+            integer, parameter,optional :: dimloneo=32
+            integer, parameter,optional :: dimlateo=24
+            integer, parameter,optional :: dimnevecs=200
+            integer, parameter,optional :: dimeoday=669
+            real, parameter,optional :: lonmin=-180.0
+            real, parameter,optional :: lonmax=174.375
+            real, parameter,optional :: latmin=-90.0
+            real, parameter,optional :: latmax=90.0
+            real, parameter,optional :: lonmineo=-180.0
+            real, parameter,optional :: lonmaxeo=168.75
+            real, parameter,optional :: latmineo=-86.25
+            real, parameter,optional :: latmaxeo=86.25
+            real, parameter,optional :: daymineo=1.0
+            real, parameter,optional :: daymaxeo=669.0
+            real, parameter,optional :: deltalon=5.625
+            real, parameter,optional :: deltalat=3.75
+            real, parameter,optional :: deltalateo=7.5
+            real, parameter,optional :: deltaloneo=11.25
+            integer, parameter,optional :: nbvar2d=28
+            integer, parameter,optional :: nbvarlow=21
+            integer, parameter,optional :: nbvarup=21
+            integer, parameter,optional :: nbsd2d=3
+            integer, parameter,optional :: nbsdlow=5
+            integer, parameter,optional :: nbsdup=5
+            integer, parameter,optional :: nbvar3d=21
+            integer, parameter,optional :: nbcom=21
+            integer, parameter,optional :: nbsd3d=5
+            integer, parameter,optional :: nbcomsd=5
+            integer, parameter,optional :: low=53
+            integer, parameter,optional :: up=20
+            character*50, parameter,optional,dimension(28) :: varname2d=(/'tsurf             ', 'ps                ', 'co2ice            ','fluxsurf_lw       ', 'fluxtop_lw        ', 'fluxsurf_dn_sw    ','fluxsurf_dir_dn_sw', 'fluxsurf_up_sw    ', 'fluxtop_up_sw     ','fluxtop_dn_sw     ', 'tau_pref_gcm      ', 'col_h2ovapor      ','col_h2oice        ', 'zmax              ', 'hfmax             ','wstar             ', 'c_co2             ', 'c_co              ','c_o               ', 'c_o2              ', 'c_o3              ','c_h               ', 'c_h2              ', 'c_n2              ','c_ar              ', 'c_elec            ', 'c_he              ','h2oice            '/)
+            character*50, parameter,optional,dimension(21) :: varname3d=(/'temp        ', 'u           ', 'v           ','w           ', 'rho         ', 'vmr_h2ovapor','vmr_h2oice  ', 'vmr_co2     ', 'vmr_co      ','vmr_o       ', 'vmr_o2      ', 'vmr_o3      ','vmr_h       ', 'vmr_h2      ', 'vmr_n2      ','vmr_ar      ', 'vmr_elec    ', 'vmr_he      ','dustq       ', 'reffdust    ', 'reffice     '/)
+            real, parameter,optional,dimension(21) :: ma3d=(/-1.0,-1.0,-1.0,-1.0,-1.0,18.0,-1.0,44.0,28.0,16.0,32.0,48.0,1.0,2.0,28.0,40.0,-1.0,4.0,-1.0,-1.0,-1.0/)
+            common /orogra/ taborog,tabsubstd,tabareo,tabz0,z_0,tabti,thermal_inertia,tabga,ground_albedo,tabwc,water_cap
+            common /moyenne/ var_2d,var_2d2,var_3d,var_3d2
+            common /rms/ varrms2d,varrms2d2,varrms3d,varrms3d2,vararms3d,vararms3d2
+            common /eofs/ tabeonormu,tabeonormv,tabeonormt,tabeonormp,tabpcsmth,tabpc,tabeops,tabeot,tabeou,tabeov
+        end module mcd_var
+        module mcd ! in :fmcd:tmp.MCD.F90
+            subroutine call_mcd(zkey,xz,xlon,xlat,hireskey,datekey,xdate,localtime,dset,scena,perturkey,seedin,gwlength,extvarkeys,pres,dens,temp,zonwind,merwind,meanvar,extvar,seedout,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlon,dimlat,dimlevs,nbvar2d,nbvar3d,var_2d,var_3d,a0,g0,ground_albedo,thermal_inertia,water_cap,z_0,pref,solar_const,out,output_messages
+                integer intent(in) :: zkey
+                real intent(in) :: xz
+                real intent(in) :: xlon
+                real intent(in) :: xlat
+                integer intent(in) :: hireskey
+                integer intent(in) :: datekey
+                real*8 intent(in) :: xdate
+                real intent(in) :: localtime
+                character*(*) intent(in) :: dset
+                integer intent(in) :: scena
+                integer intent(in) :: perturkey
+                real intent(in) :: seedin
+                real intent(in) :: gwlength
+                integer dimension(100),intent(in) :: extvarkeys
+                real intent(out) :: pres
+                real intent(out) :: dens
+                real intent(out) :: temp
+                real intent(out) :: zonwind
+                real intent(out) :: merwind
+                real dimension(5),intent(out) :: meanvar
+                real dimension(100),intent(out) :: extvar
+                real intent(out) :: seedout
+                integer intent(out) :: ier
+            end subroutine call_mcd
+            subroutine pbl_parameters(ngrid,nlay,ps,pplay,pz0,zzlay,pu,pv,wstar_in,hfmax,zmax,pts,ph,z_out,n_out,t_out,u_out,ustar,tstar,vhf,vvv) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: g0
+                integer, optional,intent(in),check(shape(ps, 0) == ngrid),depend(ps) :: ngrid=shape(ps, 0)
+                integer, optional,intent(in),check(shape(pplay, 1) == nlay),depend(pplay) :: nlay=shape(pplay, 1)
+                real dimension(ngrid),intent(in) :: ps
+                real dimension(ngrid,nlay),intent(in),depend(ngrid) :: pplay
+                real dimension(ngrid),intent(in),depend(ngrid) :: pz0
+                real dimension(ngrid,nlay),intent(in),depend(ngrid,nlay) :: zzlay
+                real dimension(ngrid,nlay),intent(in),depend(ngrid,nlay) :: pu
+                real dimension(ngrid,nlay),intent(in),depend(ngrid,nlay) :: pv
+                real dimension(ngrid),intent(in),depend(ngrid) :: wstar_in
+                real dimension(ngrid),intent(in),depend(ngrid) :: hfmax
+                real dimension(ngrid),intent(in),depend(ngrid) :: zmax
+                real dimension(ngrid),intent(in),depend(ngrid) :: pts
+                real dimension(ngrid,nlay),intent(in),depend(ngrid,nlay) :: ph
+                real dimension(n_out),intent(in) :: z_out
+                integer, optional,intent(in),check(shape(z_out, 0) == n_out),depend(z_out) :: n_out=shape(z_out, 0)
+                real dimension(ngrid,n_out),intent(out),depend(n_out,ngrid) :: t_out
+                real dimension(ngrid,n_out),intent(out),depend(n_out,ngrid) :: u_out
+                real dimension(ngrid),intent(out),depend(ngrid) :: ustar
+                real dimension(ngrid),intent(out),depend(ngrid) :: tstar
+                real dimension(ngrid),depend(ngrid) :: vhf
+                real dimension(ngrid),depend(ngrid) :: vvv
+            end subroutine pbl_parameters
+            subroutine eofpb(inicoord,scena,pertm,pertr,rdeof,lon,lat,levhi,levlow,levweight,pratio,day,name,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: deltalateo,deltaloneo,dimnevecs,dimeoday,dimloneo,dimlateo,dimlevs,latmineo,latmaxeo,lonmineo,lonmaxeo,tabpcsmth,tabpc,tabeou,tabeov,tabeot,tabeops,tabeonormu,tabeonormp,tabeonormv,tabeonormt,output_messages,out
+                logical intent(inout) :: inicoord
+                integer intent(in) :: scena
+                real intent(out) :: pertm
+                real intent(out) :: pertr
+                real intent(in) :: rdeof
+                real intent(in) :: lon
+                real intent(in) :: lat
+                integer intent(in) :: levhi
+                integer intent(in) :: levlow
+                real dimension(2),intent(in) :: levweight
+                real intent(in) :: pratio
+                real intent(in) :: day
+                character*18 intent(in) :: name
+                integer intent(out) :: ier
+            end subroutine eofpb
+            subroutine profi_eof(inicoord,scena,profile,rdeof,lon,lat,day,toplevpert,name,profile_pert,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs,out,output_messages
+                logical intent(inout) :: inicoord
+                integer intent(in) :: scena
+                real dimension(73),intent(in) :: profile
+                real intent(in) :: rdeof
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(in) :: day
+                integer intent(in) :: toplevpert
+                character*18 intent(in) :: name
+                real dimension(73),intent(out) :: profile_pert
+                integer intent(out) :: ier
+            end subroutine profi_eof
+            function gasdev(idum) ! in :fmcd:tmp.MCD.F90:mcd
+                integer intent(in) :: idum
+                real :: gasdev
+            end function gasdev
+            subroutine getsi(xz,zkey,lon,lat,oroheight,areoid,ps,sigma,utime,dset,levhi,levlow,levweight,pratio,ier,itimint,wl,wh,r_gcm,temp_gcm,zareoid,zradius,zsurface,zpressure,zmradius,sheight) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs,a0,g0,nbvar3d,ma3d,varname3d,out,output_messages
+                real intent(in) :: xz
+                integer intent(in) :: zkey
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(in) :: oroheight
+                real intent(in) :: areoid
+                real intent(in) :: ps
+                real dimension(73),intent(in) :: sigma
+                real intent(in) :: utime
+                character*(*) intent(in) :: dset
+                integer intent(out) :: levhi
+                integer intent(out) :: levlow
+                real dimension(2),intent(out) :: levweight
+                real :: pratio
+                integer :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+                real dimension(73),intent(in) :: r_gcm
+                real dimension(73),intent(in) :: temp_gcm
+                real :: zareoid
+                real :: zradius
+                real :: zsurface
+                real :: zpressure
+                real :: zmradius
+                real dimension(73) :: sheight
+            end subroutine getsi
+            subroutine grid4(lon,lat,dlon,dlat,t,u) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: deltalat,deltalon,dimlat,dimlon,latmax,latmin,lonmax,lonmin
+                real intent(in) :: lon
+                real intent(in) :: lat
+                integer dimension(4),intent(out) :: dlon
+                integer dimension(4),intent(out) :: dlat
+                real intent(out) :: t
+                real intent(out) :: u
+            end subroutine grid4
+            subroutine grwpb(dset,pert,rangw1,rangw2,dev,lamda,lon,lat,absheight,rho,u,v,ps,sigma,utime,name,ier,itimint,wl,wh,r_gcm,temp_gcm,sheight,p_pgcm,ps_psgcm) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs
+                character*(*) intent(in) :: dset
+                real intent(out) :: pert
+                real intent(in) :: rangw1
+                real intent(in) :: rangw2
+                real intent(in) :: dev
+                real intent(in) :: lamda
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(in) :: absheight
+                real intent(in) :: rho
+                real intent(in) :: u
+                real intent(in) :: v
+                real intent(in) :: ps
+                real dimension(73),intent(in) :: sigma
+                real intent(in) :: utime
+                character*18 intent(in) :: name
+                integer intent(out) :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+                real dimension(73),intent(in) :: r_gcm
+                real dimension(73),intent(in) :: temp_gcm
+                real dimension(73),intent(in) :: sheight
+                real dimension(73),intent(in) :: p_pgcm
+                real intent(in) :: ps_psgcm
+            end subroutine grwpb
+            subroutine loadvar_mcd(nf,nf_up,nf2,nf_up2,typevar,aps,bps,sigma,pseudoalt,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: dimlevs,dimlon,dimlat,low,up,nbcomsd,nbcom,nbvarlow,nbvar3d,nbsd2d,nbsd3d,nbsdlow,nbvar2d,varname2d,varname3d,pref,out,output_messages,taborog,tabareo,tabz0,tabti,tabga,tabwc,tabsubstd
+                integer intent(in) :: nf
+                integer intent(in) :: nf_up
+                integer intent(in) :: nf2
+                integer intent(in) :: nf_up2
+                character*(*) intent(in) :: typevar
+                real dimension(73),intent(out) :: aps
+                real dimension(73),intent(out) :: bps
+                real dimension(73),intent(out) :: sigma
+                real dimension(73),intent(out) :: pseudoalt
+                integer intent(out) :: ier
+            end subroutine loadvar_mcd
+            subroutine loadeof(nf,rdeof,dust,dataset,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: tabeonormp,tabeonormt,tabeonormu,tabeonormv,tabeops,tabeot,tabeou,tabeov,tabpc,tabpcsmth,output_messages,out
+                integer intent(inout) :: nf
+                real intent(in) :: rdeof
+                integer intent(in) :: dust
+                character*(*) intent(in) :: dataset
+                integer intent(out) :: ier
+            end subroutine loadeof
+            subroutine mars_ltime(lon,jdate,ls,localtime,lmeantime) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: lon
+                real*8 intent(in) :: jdate
+                real intent(in) :: ls
+                real intent(out) :: localtime
+                real intent(out) :: lmeantime
+            end subroutine mars_ltime
+            function mars_lmt0(djul) ! in :fmcd:tmp.MCD.F90:mcd
+                double precision intent(in) :: djul
+                double precision :: mars_lmt0
+            end function mars_lmt0
+            subroutine mars_ptime(lon,lt,ut) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: lon
+                real intent(in) :: lt
+                real intent(out) :: ut
+            end subroutine mars_ptime
+            subroutine mcd_time(ut,itime,w) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: ut
+                integer dimension(2),intent(out) :: itime
+                real intent(out) :: w
+            end subroutine mcd_time
+            subroutine opend(unet,unetm,unetsd,unetm_up,unetsd_up,num,dust,dset,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: out,output_messages
+                integer intent(inout) :: unet
+                integer intent(inout) :: unetm
+                integer intent(inout) :: unetsd
+                integer intent(inout) :: unetm_up
+                integer intent(inout) :: unetsd_up
+                integer intent(in) :: num
+                integer intent(in) :: dust
+                character*(*) intent(in) :: dset
+                integer intent(out) :: ier
+            end subroutine opend
+            subroutine orbit(date,ls,marsau,outmodelday) ! in :fmcd:tmp.MCD.F90:mcd
+                real*8 intent(in) :: date
+                real intent(out) :: ls
+                real intent(out) :: marsau
+                real intent(out) :: outmodelday
+            end subroutine orbit
+            subroutine sunmarsdistance(ls,marsau) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: ls
+                real intent(out) :: marsau
+            end subroutine sunmarsdistance
+            subroutine solarzenithangle(lat,ls,localtime,solzenang) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: lat
+                real intent(in) :: ls
+                real intent(in) :: localtime
+                real intent(out) :: solzenang
+            end subroutine solarzenithangle
+            subroutine season(ls,numsaison) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: ls
+                integer intent(out) :: numsaison
+            end subroutine season
+            subroutine season2(ls,numsaison,nums2,wl,wh,dust) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: ls
+                integer intent(out) :: numsaison
+                integer intent(out) :: nums2
+                real intent(out) :: wl
+                real intent(out) :: wh
+                integer intent(in) :: dust
+            end subroutine season2
+            subroutine sol2ls(sol,ls) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: sol
+                real intent(out) :: ls
+            end subroutine sol2ls
+            function ls2sol(ls) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: ls
+                real :: ls2sol
+            end function ls2sol
+            subroutine var2d(a,lon,lat,utime,name,ier,itimint,wl,wh,ps_psgcm) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: nbvar2d,nbsd2d,varname2d,var_2d,var_2d2,out,output_messages,taborog,tabareo,tabsubstd,tabz0,tabti,tabga,tabwc,varrms2d,varrms2d2
+                real intent(out) :: a
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(in) :: utime
+                character*18 intent(in) :: name
+                integer intent(out) :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+                real intent(in) :: ps_psgcm
+            end subroutine var2d
+            subroutine interpol(k,up_low,vtype,pseudoalt) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlat,dimlon,dimuti,dimlevs,low,up,var_3d,var_3d2,varrms3d,varrms3d2
+                integer intent(in) :: k
+                integer intent(in) :: up_low
+                character*4 intent(in) :: vtype
+                real dimension(73),intent(in) :: pseudoalt
+            end subroutine interpol
+            subroutine extrapol3d(vtype,k,up_low,pseudoalt) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: dimlat,dimlon,dimuti,dimlevs,nbvarup,nbvarlow,low,up,nbcom,out,output_messages,var_3d,var_3d2,varrms3d,varrms3d2
+                character*4 intent(in) :: vtype
+                integer intent(in) :: k
+                integer intent(in) :: up_low
+                real dimension(73),intent(in) :: pseudoalt
+            end subroutine extrapol3d
+            subroutine get_2d(nf,k,varname,order) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: dimlat,dimlon,dimuti,nbvar2d,out,output_messages,var_2d,var_2d2
+                integer intent(in) :: nf
+                integer intent(in) :: k
+                character*50 intent(in) :: varname
+                integer intent(in) :: order
+            end subroutine get_2d
+            subroutine get_3d(nf,k,varname,up_low,order) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: dimlat,dimlon,dimuti,dimlevs,low,up,nbvar3d,out,output_messages,var_3d,var_3d2
+                integer intent(in) :: nf
+                integer intent(in) :: k
+                character*50 intent(in) :: varname
+                integer intent(in) :: up_low
+                integer intent(in) :: order
+            end subroutine get_3d
+            subroutine getsd_2d(nf,vtype,k,varname,order) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: dimlat,dimlon,dimuti,nbsd2d,out,output_messages,varrms2d,varrms2d2
+                integer intent(in) :: nf
+                character*4 intent(in) :: vtype
+                integer intent(in) :: k
+                character*50 intent(in) :: varname
+                integer intent(in) :: order
+            end subroutine getsd_2d
+            subroutine getsd_3d(nf,vtype,k,varname,up_low,order) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: dimlat,dimlon,dimlevs,dimuti,low,up,nbsd3d,out,output_messages,varrms3d,varrms3d2,vararms3d,vararms3d2
+                integer intent(in) :: nf
+                character*(*) intent(in) :: vtype
+                integer intent(in) :: k
+                character*(*) intent(in) :: varname
+                integer intent(in) :: up_low
+                integer intent(in) :: order
+            end subroutine getsd_3d
+            subroutine var3d(a,lon,lat,zsurface,levhi,levlow,levweight,pratio,sheight,p_pgcm,sigma,ps_psgcm,utime,name,ier,itimint,wl,wh) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs,g0,a0,varname3d,nbvar3d,ma3d,out,output_messages,z_0
+                real intent(out) :: a
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(in) :: zsurface
+                integer intent(in) :: levhi
+                integer intent(in) :: levlow
+                real dimension(2),intent(in) :: levweight
+                real intent(in) :: pratio
+                real dimension(73),intent(in) :: sheight
+                real dimension(73),intent(in) :: p_pgcm
+                real dimension(73),intent(in) :: sigma
+                real intent(in) :: ps_psgcm
+                real intent(in) :: utime
+                character*(*) intent(in) :: name
+                integer intent(out) :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+            end subroutine var3d
+            subroutine max2d(a,lon,lat,name,ier,itimint,wl,wh) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: out,output_messages
+                real intent(out) :: a
+                real intent(in) :: lon
+                real intent(in) :: lat
+                character*18 intent(in) :: name
+                integer intent(out) :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+            end subroutine max2d
+            subroutine min2d(a,lon,lat,name,ier,itimint,wl,wh) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: out,output_messages
+                real intent(out) :: a
+                real intent(in) :: lon
+                real intent(in) :: lat
+                character*18 intent(in) :: name
+                integer intent(out) :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+            end subroutine min2d
+            function ran1(idum) ! in :fmcd:tmp.MCD.F90:mcd
+                integer :: idum
+                real :: ran1
+            end function ran1
+            subroutine dust_deposition(ps,temp,rho,mmr,reff,dep) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: g0
+                real intent(in) :: ps
+                real intent(in) :: temp
+                real intent(in) :: rho
+                real intent(in) :: mmr
+                real intent(in) :: reff
+                real intent(out) :: dep
+            end subroutine dust_deposition
+            subroutine air_properties(t,vmr_co2,vmr_n2,vmr_ar,vmr_o,vmr_co,vmr_o2,vmr_h,vmr_h2,vmr_he,cp,gamma,viscosity,rgas) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: t
+                real intent(in) :: vmr_co2
+                real intent(in) :: vmr_n2
+                real intent(in) :: vmr_ar
+                real intent(in) :: vmr_o
+                real intent(in) :: vmr_co
+                real intent(in) :: vmr_o2
+                real intent(in) :: vmr_h
+                real intent(in) :: vmr_h2
+                real intent(in) :: vmr_he
+                real intent(out) :: cp
+                real intent(out) :: gamma
+                real intent(out) :: viscosity
+                real intent(out) :: rgas
+            end subroutine air_properties
+            subroutine build_sigma_hr(sigma_gcm,ps_gcm,ps_hr,sigma_hr,p_pgcm) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs
+                real dimension(73),intent(in) :: sigma_gcm
+                real intent(in) :: ps_gcm
+                real intent(in) :: ps_hr
+                real dimension(73),intent(out) :: sigma_hr
+                real dimension(73),intent(out) :: p_pgcm
+            end subroutine build_sigma_hr
+            subroutine pres0(dset,dust,lat,lon,solar,utime,ps_mcd,oro_mcd,wl,wh,pres,alt,ierr) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs
+                character*(*) intent(in) :: dset
+                integer intent(in) :: dust
+                real intent(in) :: lat
+                real intent(in) :: lon
+                real intent(in) :: solar
+                real intent(in) :: utime
+                real intent(in) :: ps_mcd
+                real intent(in) :: oro_mcd
+                real intent(in) :: wl
+                real intent(in) :: wh
+                real intent(out) :: pres
+                real intent(out) :: alt
+                integer intent(out) :: ierr
+            end subroutine pres0
+            subroutine calc_factcor(dset,dust,solar,wl,wh,factcor,ierr) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs
+                character*(*) intent(in) :: dset
+                integer intent(in) :: dust
+                real intent(in) :: solar
+                real intent(in) :: wl
+                real intent(in) :: wh
+                real intent(out) :: factcor
+                integer intent(out) :: ierr
+            end subroutine calc_factcor
+            subroutine nearsurfacenoise(ps,ps_noise_dev,ps_noise,temp_gcm_noise_dev,temp_gcm_noise,sheight) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs
+                real intent(in) :: ps
+                real intent(in) :: ps_noise_dev
+                real intent(out) :: ps_noise
+                real intent(in) :: temp_gcm_noise_dev
+                real dimension(73),intent(out) :: temp_gcm_noise
+                real dimension(73),intent(in) :: sheight
+            end subroutine nearsurfacenoise
+            subroutine colint(aps,bps,oroheight,ps_gcm,ps_hr,r_gcm,temp_gcm,col_gcm,col_hr) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs,a0,g0
+                real dimension(73),intent(in) :: aps
+                real dimension(73),intent(in) :: bps
+                real intent(in) :: oroheight
+                real intent(in) :: ps_gcm
+                real intent(in) :: ps_hr
+                real dimension(73),intent(in) :: r_gcm
+                real dimension(73),intent(in) :: temp_gcm
+                real dimension(73),intent(out) :: col_gcm
+                real dimension(73),intent(out) :: col_hr
+            end subroutine colint
+            subroutine colcor(a,lon,lat,utime,name,ier,itimint,wl,wh,col_gcm,col_hr) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs
+                real intent(out) :: a
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(in) :: utime
+                character*(*) intent(in) :: name
+                integer intent(out) :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+                real dimension(73),intent(in) :: col_gcm
+                real dimension(73),intent(in) :: col_hr
+            end subroutine colcor
+            subroutine profi(a,lon,lat,utime,name,ier,itimint,wl,wh,flag_ini,ib,ie) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: nbsd3d,nbvar3d,varname3d,var_3d,var_3d2,varrms3d,vararms3d,varrms3d2,vararms3d2,dimlevs,out,output_messages
+                real dimension(73),intent(out) :: a
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(in) :: utime
+                character*(*) intent(in) :: name
+                integer intent(out) :: ier
+                integer intent(in) :: itimint
+                real intent(in) :: wl
+                real intent(in) :: wh
+                integer intent(in) :: flag_ini
+                integer intent(in) :: ib
+                integer intent(in) :: ie
+            end subroutine profi
+            subroutine read_dust_scenario(dust,slon,slat,zday,dset,tauref,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: out,output_messages
+                integer intent(in) :: dust
+                real intent(in) :: slon
+                real intent(in) :: slat
+                real intent(in) :: zday
+                character*(*) intent(in) :: dset
+                real intent(out) :: tauref
+                integer intent(out) :: ier
+            end subroutine read_dust_scenario
+            subroutine get_slopes(dset,longitude,latitude,s_scale,oro_radius,theta_s,psi_s,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                character*(*) intent(in) :: dset
+                real intent(in) :: longitude
+                real intent(in) :: latitude
+                real intent(in) :: s_scale
+                real intent(in) :: oro_radius
+                real intent(out) :: theta_s
+                real intent(out) :: psi_s
+                integer intent(out) :: ier
+            end subroutine get_slopes
+            subroutine get_irradiance(longitude,latitude,loct,ls,ftot_0,fdir_0,solzenang,taudust,col_h2oice,theta_s,psi_s,f,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                real intent(in) :: longitude
+                real intent(in) :: latitude
+                real intent(in) :: loct
+                real intent(in) :: ls
+                real intent(in) :: ftot_0
+                real intent(in) :: fdir_0
+                real intent(in) :: solzenang
+                real intent(in) :: taudust
+                real intent(in) :: col_h2oice
+                real intent(in) :: theta_s
+                real intent(in) :: psi_s
+                real intent(out) :: f
+                integer intent(out) :: ier
+            end subroutine get_irradiance
+            subroutine slope_winds(lati,theta_s,psi_s,zsurface,rgas,cp,temp_gcm,ps_hr,sigma,sheight_0,upslope_wind,crossslope_wind,zonal_slope_wind,merid_slope_wind,temp) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs
+                real intent(in) :: lati
+                real intent(in) :: theta_s
+                real intent(in) :: psi_s
+                real intent(in) :: zsurface
+                real intent(in) :: rgas
+                real intent(in) :: cp
+                real dimension(73),intent(in) :: temp_gcm
+                real intent(in) :: ps_hr
+                real dimension(73),intent(in) :: sigma
+                real dimension(73),intent(in) :: sheight_0
+                real intent(out) :: upslope_wind
+                real intent(out) :: crossslope_wind
+                real intent(out) :: zonal_slope_wind
+                real intent(out) :: merid_slope_wind
+                real intent(out) :: temp
+            end subroutine slope_winds
+            subroutine vdif_k(sheight,levhi,levlow,u,v,temp,tsurf,p,psurf,pkv) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: dimlevs,g0
+                real dimension(73),intent(in) :: sheight
+                integer intent(in) :: levhi
+                integer intent(in) :: levlow
+                real dimension(73),intent(in) :: u
+                real dimension(73),intent(in) :: v
+                real dimension(73),intent(in) :: temp
+                real intent(in) :: tsurf
+                real dimension(73),intent(in) :: p
+                real intent(in) :: psurf
+                real dimension(73),intent(out) :: pkv
+            end subroutine vdif_k
+            subroutine matinv2(a,b) ! in :fmcd:tmp.MCD.F90:mcd
+                real dimension(2,2),intent(in) :: a
+                real dimension(2,2),intent(out) :: b
+            end subroutine matinv2
+            subroutine read_slope_map(slon,slat,dset,alpha,phi,ier) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: out,output_messages
+                real intent(in) :: slon
+                real intent(in) :: slat
+                character*(*) intent(in) :: dset
+                real intent(out) :: alpha
+                real intent(out) :: phi
+                integer intent(out) :: ier
+            end subroutine read_slope_map
+            subroutine mola(dset,latitude,longitude,alt,ierr) ! in :fmcd:tmp.MCD.F90:mcd
+                use netcdf
+                use mcd_var, only: out,output_messages
+                character*(*) intent(in) :: dset
+                real intent(in) :: latitude
+                real intent(in) :: longitude
+                real intent(out) :: alt
+                integer intent(out) :: ierr
+            end subroutine mola
+            subroutine molareoid(dset,lon,lat,rareoid) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: out,output_messages
+                character*(*) intent(in) :: dset
+                real intent(in) :: lon
+                real intent(in) :: lat
+                real intent(out) :: rareoid
+                double precision :: v0
+                double precision :: omega
+                double precision :: ae
+                double precision :: gm
+                double precision dimension(91,91) :: clm
+                double precision dimension(91,91) :: slm
+                integer :: lmin
+                integer :: lmax
+                double precision dimension(183) :: root
+                double precision :: requator
+                common /gmm1/ v0,omega,ae,gm,clm,slm
+                common /sqr/ lmin,lmax,root,requator
+            end subroutine molareoid
+            subroutine readcs(mgm) ! in :fmcd:tmp.MCD.F90:mcd
+                use mcd_var, only: out,output_messages
+                character*(*) intent(in) :: mgm
+                double precision :: v0
+                double precision :: omega
+                double precision :: ae
+                double precision :: gm
+                double precision dimension(91,91) :: c
+                double precision dimension(91,91) :: s
+                integer :: lmin
+                integer :: lmax
+                double precision dimension(183) :: root
+                double precision :: r
+                common /gmm1/ v0,omega,ae,gm,c,s
+                common /sqr/ lmin,lmax,root,r
+            end subroutine readcs
+            subroutine geoid(dlon,dlat,rg) ! in :fmcd:tmp.MCD.F90:mcd
+                double precision intent(in) :: dlon
+                double precision intent(in) :: dlat
+                double precision intent(out) :: rg
+                double precision :: v0
+                double precision :: omega
+                double precision :: ae
+                double precision :: gm
+                double precision dimension(91,91) :: c
+                double precision dimension(91,91) :: s
+                integer :: lmin
+                integer :: lmax
+                double precision dimension(183) :: root
+                double precision :: r
+                common /gmm1/ v0,omega,ae,gm,c,s
+                common /sqr/ lmin,lmax,root,r
+            end subroutine geoid
+            subroutine lgndr(lmax,m,x,plm,sqr) ! in :fmcd:tmp.MCD.F90:mcd
+                integer intent(in) :: lmax
+                integer intent(in) :: m
+                double precision intent(in) :: x
+                double precision dimension(*),intent(out) :: plm
+                double precision dimension(*),intent(in) :: sqr
+            end subroutine lgndr
+            subroutine julian(month,day,year,hour,minute,second,ierr,date) ! in :fmcd:tmp.MCD.F90:mcd
+                integer intent(in) :: month
+                integer intent(in) :: day
+                integer intent(in) :: year
+                integer intent(in) :: hour
+                integer intent(in) :: minute
+                integer intent(in) :: second
+                integer intent(out) :: ierr
+                real*8 intent(out) :: date
+            end subroutine julian
+        end module mcd
+    end interface 
+end python module fmcd
+
+! This file was auto-generated with f2py (version:2.4.6).
+! See:
+! https://web.archive.org/web/20140822061353/http://cens.ioc.ee/projects/f2py2e

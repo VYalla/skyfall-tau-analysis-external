@@ -1,0 +1,157 @@
+ Do you want to use Earth date (e) or Mars date (m) ?
+ e
+ enter date : day month year hour minute second
+ 26/ 8/2006   3:30: 0
+date, in Julian days : 2453973.64583333
+ choose your type for vertical coordinates:
+ 1 radius from center of planet (in meters )
+ 2 height above areoid (in meters )
+ 3 height above the surface (in meters )
+ 4 pressure level (in Pa )
+2
+ please enter height above areoid (m)
+ 20000.000
+  high resolution? (1: yes, 0: no)
+1
+ latitude in deg ?
+    15.000
+ EAST longitude in deg ?
+     5.000
+ dust/EUV scenarios ?
+ 1= Climatology     typical Mars year dust scenario
+                    average solar EUV conditions
+ 2= Climatology     typical Mars year dust scenario
+                    minimum solar EUV conditions
+ 3= Climatology     typical Mars year dust scenario 
+                    maximum solar EUV conditions
+ 4= dust storm      constant dust opacity = 5
+                    min solar EUV conditions
+ 5= dust storm      constant dust opacity = 5
+                    ave solar EUV conditions
+ 6= dust storm      constant dust opacity = 5
+                    max solar EUV conditions
+ 7= warm scenario   warm scenario: dustier conditions
+                    max solar EUV conditions
+ 8= cold scenario   cold scenario: clearer conditions
+                    min solar EUV conditions
+7
+  perturbation : none = 1 ;  large scale = 2 ; small scale= 3 ; small+large = 4 ; n sig =5
+2
+  seedin and gwlength:
+        5.      0.00
+ extra variables : yes = 1, no = 0
+1
+ 
+ Loading variables for new season
+ Opening MCD_DATA/warm/warm_03_me.nc
+ Opening MCD_DATA/warm/warm_03_sd.nc
+ Opening MCD_DATA/warm/warm_03_thermo_max_me.nc
+ Opening MCD_DATA/warm/warm_03_thermo_max_sd.nc
+ Opening MCD_DATA/warm/warm_04_me.nc
+ Opening MCD_DATA/warm/warm_04_sd.nc
+ Opening MCD_DATA/warm/warm_04_thermo_max_me.nc
+ Opening MCD_DATA/warm/warm_04_thermo_max_sd.nc
+ Loading new mean variable
+ Opening MCD_DATA/warm/warm_all_max_eo.nc
+ Loading gravity field coefficients from file MCD_DATA/mgm1025
+ Loading MOLA topography from file MCD_DATA/mola32.nc
+ Done reading MOLA data
+ Opening MCD_DATA/slope_map.nc
+ Opening MCD_DATA/dust_high_resol/dust_warm.nc
+p   =                 7.90E+01 Pa
+rho =                 2.25E-03 kg/m**3
+T   =                 1.84E+02 K
+Zonal wind      =    -5.30E+01 m/s
+Meridional wind =    -1.18E+01 m/s
+ 
+meanvar( 1) =     7.73E+01
+meanvar( 2) =     2.21E-03
+meanvar( 3) =     1.83E+02
+meanvar( 4) =    -5.09E+01
+meanvar( 5) =    -1.29E+01
+ 
+extvar( 1)  =     3.41E+06
+extvar( 2)  =     2.00E+04
+extvar( 3)  =     2.12E+04
+extvar( 4)  =    -1.18E+03
+extvar( 5)  =    -1.57E+03
+extvar( 6)  =     8.18E-01
+extvar( 7)  =    -1.16E+02
+extvar( 8)  =     1.65E+00
+extvar( 9)  =     9.79E+01
+extvar(10)  =     7.47E+00
+extvar(11)  =     7.19E+00
+extvar(12)  =     7.13E+00
+extvar(13)  =     6.41E+01
+extvar(14)  =     2.10E+02
+extvar(15)  =     6.44E+02
+extvar(16)  =     6.56E+02
+extvar(17)  =     3.14E+02
+extvar(18)  =    -1.71E-02
+extvar(19)  =     0.00E+00
+extvar(20)  =    -0.00E+00
+extvar(21)  =     8.96E-01
+extvar(22)  =     6.64E-01
+extvar(23)  =     2.06E-01
+extvar(24)  =     8.95E-06
+extvar(25)  =     6.66E-01
+extvar(26)  =     1.94E+00
+extvar(27)  =     1.46E+00
+extvar(28)  =     1.22E-02
+extvar(29)  =     2.21E+02
+extvar(30)  =     8.04E+01
+extvar(31)  =     1.58E+02
+extvar(32)  =     1.57E+02
+extvar(33)  =     4.15E+01
+extvar(34)  =     8.65E+01
+extvar(35)  =     3.59E+01
+extvar(36)  =     1.06E-03
+extvar(37)  =     9.27E+01
+extvar(38)  =     2.62E-01
+extvar(39)  =     6.02E-01
+extvar(40)  =     4.23E-01
+extvar(41)  =     4.57E-06
+extvar(42)  =     1.17E-06
+extvar(43)  =     3.28E-10
+extvar(44)  =     0.00E+00
+extvar(45)  =     5.34E-05
+extvar(46)  =     0.00E+00
+extvar(47)  =     9.62E-03
+extvar(48)  =     1.02E-04
+extvar(49)  =     2.05E-03
+extvar(50)  =     1.17E-05
+extvar(51)  =     1.82E-05
+extvar(52)  =     2.67E+02
+extvar(53)  =     2.51E+00
+extvar(54)  =     1.60E+00
+extvar(55)  =     0.00E+00
+extvar(56)  =     0.00E+00
+extvar(57)  =     4.13E-03
+extvar(58)  =    -3.38E+00
+extvar(59)  =     7.27E+02
+extvar(60)  =     1.36E+00
+extvar(61)  =     1.91E+02
+extvar(62)  =     9.38E-06
+extvar(63)  =     9.53E+03
+extvar(64)  =     9.57E-01
+extvar(65)  =     2.34E-02
+extvar(66)  =     1.75E-02
+extvar(67)  =     7.62E-04
+extvar(68)  =     1.05E-09
+extvar(69)  =     1.43E-03
+extvar(70)  =     2.10E-09
+extvar(71)  =     2.46E-11
+extvar(72)  =     1.55E-05
+extvar(73)  =     3.39E-06
+extvar(74)  =     1.65E+02
+extvar(75)  =     2.66E+00
+extvar(76)  =     2.84E+00
+extvar(77)  =     8.74E-02
+extvar(78)  =     4.43E-05
+extvar(79)  =     1.86E-01
+extvar(80)  =     1.68E-06
+extvar(81)  =     3.57E-09
+extvar(82)  =     1.26E-04
+extvar(83)  =     5.51E-05
+extvar(84)  =     7.72E-02
+extvar(85)  =     8.91E+09

@@ -1,0 +1,24 @@
+This directory contains the Mars Climate Database version 6.2.
+
+For further information, and before attempting to use the data, please
+print and read the "User Manual"  available in .pdf format in the 
+"doc" directory. A more technical description of MCD contents
+and software is given in the "Detailed Design Document" and
+comparisons of MCD outputs with available
+measurements are given in the "Validation Document".
+
+This volume was designed and produced
+at Laboratoire de Meteorologie Dynamique (Paris, France),
+Laboratoire Atmospheres, Milieux, 0bservations Spatiales (Guyancourt, France),
+Department of Physics and Astronomy, The Open University
+(England) and the Instituto de Astrofisica de Andalucia (Granada, Spain)
+with the support of the European Space Agency (ESA) and the Centre National
+d'Etude Spatiale (CNES).
+
+MCDv6.2 software: September 2026
+
+Please also read the file COPYRIGHT.html
+
+Contact :
+Ehouarn Millour (ehouarn.millour@lmd.ipsl.fr)
+Francois Forget (forget@lmd.ipsl.fr)

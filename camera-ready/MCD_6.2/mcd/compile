@@ -1,0 +1,24 @@
+# The following line is an example of how to compile a program using 
+# call_mcd and other subroutines from the Mars Climate Database. 
+# Here the program is  named "test_mcd" 
+# You should also edit "test_mcd.F90" and change the value of string 'dset'
+# to match the path to the MCD datafiles on your system.
+# You may have also change paths to the NetCDF library below:
+NCDFINC=/usr/local/netcdf/include
+NCDFLIB=/usr/local/netcdf/lib
+
+gfortran MCD.F90 test_mcd.F90 -I. -I$NCDFINC -L$NCDFLIB -lnetcdff -o test_mcd
+
+
+# Before running that on you computer you might have to make the following
+# changes to the lines above :
+# 1) Replace "gfortran" with the name of your favorite compiler (you should
+#    also add some adequate optimization options)
+#
+# 2) Replace "/usr/local/netcdf/include" and "/usr/local/netcdf/lib"
+# with the paths to your NetCDF library 
+# Depending on your netcdf distribution (setup and version), the library
+# to link might be -lnetcdf
+# 
+# 3) The MCD FAQ page http://www-mars.lmd.jussieu.fr/mars/mcd_faq
+# might help if you run into problems
