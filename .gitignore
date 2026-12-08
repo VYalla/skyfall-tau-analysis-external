@@ -9,3 +9,7 @@ __pycache__/
 # Editor / office lock files
 *.swp
 .~lock.*#
+
+# camera-ready: full MCD copy and the full zip are too large for GitHub (files > 100 MB)
+camera-ready/MCD_6.2/
+camera-ready-full.zip
