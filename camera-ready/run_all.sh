@@ -14,3 +14,6 @@ python 02_compute_bext.py --csv
 python 03_gradient_3d.py
 python 04_fig1_tau_angle_altitude.py
 python 05_fig6_tau_exponential.py
+# nadir-relative versions (off-nadir angle, 0 = straight down)
+(cd fixed-angle-nadir-relative && python gradient_3d_nadir.py && python fig1_tau_nadir_altitude.py \
+    && python fig6_tau_exponential_nadir.py)

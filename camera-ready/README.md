@@ -48,6 +48,7 @@ range-values.txt             the requested region / heights / variables
 equations.md                 the β_ext derivation
 data/                        extracted and derived data (NetCDF + CSV)
 figures/                     reference outputs
+fixed-angle-nadir-relative/  the 3D graph, Fig 1 and Fig 6 redrawn with the off-nadir angle θₙ (0 = straight down)
 ```
 
 `MCD_6.2/` is the complete distribution used here:
