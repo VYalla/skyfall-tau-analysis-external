@@ -16,10 +16,11 @@ axis that cuts the box back along that axis so you can see inside.
     e.g. gradient_3d.html#cut=50,190,600
 
   * Rays: straight rays from 1300 m at 50N 188E at off-nadir angles
-    theta_n = 80 and 60 deg (0 = straight down; the same rays as 10 and 30 deg
-    below the horizontal). Flat geometry: path length ds = dz / cos(theta_n),
+    theta_n = 0, 10, 20, 30, 45, 60 and 70 deg (0 = straight down). At the
+    scale of the region (~2000 km) all of them land within 4 km of the start,
+    so the legend carries the tau values. Flat geometry: path length ds = dz / cos(theta_n),
     so tau = integral of beta along the ray = tau_vertical / cos(theta_n) when
-    beta varies only with height (within 0.7% of the spherical value at 80 deg).
+    beta varies only with height (within 0.2% of the spherical value at 70 deg).
   * Default field: annual and diurnal mean of all 72 Ls x 12 local times.
 
 Input : ../data/bext_arcadia.nc   (step 02 of the package)
@@ -45,7 +46,7 @@ Z_TOP = 1300.0             # m, top of the domain
 # light red -> dark red
 RED_SCALE = [[0.0, "#fde0dd"], [0.25, "#fcae91"], [0.5, "#fb6a4a"],
              [0.75, "#cb181d"], [1.0, "#67000d"]]
-RAY_COLORS = ["#0050ff", "#00a651", "#111111", "#9b30ff"]   # contrast with reds
+RAY_COLORS = ["#000000", "#08306b", "#08519c", "#2171b5", "#4292c6", "#00a651", "#9b30ff"]
 PLOT_ID = "bext-box"
 
 
@@ -219,8 +220,8 @@ def main():
     ap.add_argument("--lat", type=float, default=50.0, help="ray start latitude (deg N)")
     ap.add_argument("--lon", type=float, default=188.0, help="ray start longitude (deg E)")
     ap.add_argument("--z0", type=float, default=Z_TOP, help="ray start height (m)")
-    ap.add_argument("--angles", type=float, nargs="+", default=[80.0, 60.0],
-                    help="off-nadir angles in deg, 0 = straight down (default 80 60)")
+    ap.add_argument("--angles", type=float, nargs="+", default=[0.0, 10.0, 20.0, 30.0, 45.0, 60.0, 70.0],
+                    help="off-nadir angles in deg, 0 = straight down (default 0 10 20 30 45 60 70)")
     ap.add_argument("--azimuth", type=float, default=0.0, help="ray heading (deg, 0=N, 90=E)")
     ap.add_argument("--ls", type=parse_time, default=None, help="solar longitude or 'mean'")
     ap.add_argument("--lt", type=parse_time, default=None, help="local time or 'mean'")

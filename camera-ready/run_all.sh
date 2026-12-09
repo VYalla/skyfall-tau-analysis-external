@@ -16,4 +16,4 @@ python 04_fig1_tau_angle_altitude.py
 python 05_fig6_tau_exponential.py
 # nadir-relative versions (off-nadir angle, 0 = straight down)
 (cd fixed-angle-nadir-relative && python gradient_3d_nadir.py && python fig1_tau_nadir_altitude.py \
-    && python fig6_tau_exponential_nadir.py)
+    && python fig6_tau_exponential_nadir.py && python max_tau_per_angle.py ../data/bext_arcadia.nc figures)

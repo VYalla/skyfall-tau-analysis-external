@@ -24,7 +24,9 @@ then the minimum, mean and maximum tau over all columns for each
 Input : ../data/bext_arcadia.nc   (step 02 of the package)
 Output: figures/fig6_tau_exponential_nadir_minmeanmax.png,
         figures/fig6b_exponential_fit.png (no angle; same as the package's),
-        figures/fig6_exponential_fits.csv (b0, H, fit error per column)
+        figures/fig6_exponential_fits.csv (b0, H, fit error per column),
+        figures/fig6_tau_selected_angles.csv (min/mean/max tau at theta_n = 0, 10,
+        20, 30, 45, 60, 70 deg for z0 = 100-1300 m, exponential and MCD profiles)
 """
 import argparse
 import os
@@ -45,10 +47,11 @@ Z_TOP = 1300.0
 REDS = LinearSegmentedColormap.from_list(
     "reds", [(0.0, "#fde0dd"), (0.25, "#fcae91"), (0.5, "#fb6a4a"), (0.75, "#cb181d"),
              (1.0, "#67000d")])
-# off-nadir angle theta_n: 0 = straight down, 90 = horizontal. 88 deg is the
-# shallowest (the ray from 1300 m only reaches the ground below 88.41 deg).
-NADIR = np.unique(np.concatenate([np.arange(0.0, 80.0, 1.0), np.arange(80.0, 88.0 + 1e-9, 0.25)]))
-MARK = ((80, "#0050ff"), (60, "#00a651"))     # = 10 and 30 deg below the horizontal
+# off-nadir angle theta_n: 0 = straight down, 90 = horizontal. Plotted 0-75 deg
+# around the angles of interest (the ray from 1300 m reaches the ground up to 88.41 deg).
+NADIR = np.arange(0.0, 75.0 + 1e-9, 0.5)
+SELECTED = [0, 10, 20, 30, 45, 60, 70]          # angles of interest (deg off nadir)
+SEL_Z0 = [100, 300, 500, 800, 1000, 1300]       # starting heights for the tables (m)
 Z0S = np.arange(25.0, Z_TOP + 1e-9, 25.0)
 H = np.arange(0.0, Z_TOP + 1e-9, 1.0)
 
@@ -91,11 +94,11 @@ def fit_exp(cols):
 
 def nadir_axis(ax, top_labels=True):
     """Linear off-nadir axis with the angle below the horizontal on top."""
-    ax.set_xlim(0, 88)
-    ax.set_xticks([0, 10, 20, 30, 40, 50, 60, 70, 80, 88])
+    ax.set_xlim(0, 75)
+    ax.set_xticks(SELECTED + [75])
     ax.set_xlabel("off-nadir angle θₙ (°; 0 = straight down)")
     top = ax.secondary_xaxis("top", functions=(lambda x: 90 - x, lambda x: 90 - x))
-    top.set_xticks([90, 60, 45, 30, 20, 10, 2])
+    top.set_xticks([90 - a for a in SELECTED] + [15])
     if top_labels:
         top.set_xlabel("angle below horizontal (°)", fontsize=9)
 
@@ -109,7 +112,7 @@ def main():
 
     Wm = weights(NADIR, Z0S, H).reshape(-1, len(H))
     na, nz = len(NADIR), len(Z0S)
-    ia = {a: int(np.argmin(np.abs(NADIR - a))) for a in (80, 60)}
+    ia = {a: int(np.argmin(np.abs(NADIR - a))) for a in SELECTED}
     top = nz - 1
 
     ds = xr.open_dataset(SRC)["bext_067um"].transpose("ls", "localtime", "lat", "lon", "height")
@@ -154,18 +157,18 @@ def main():
             ax.plot(NADIR, arr[:, kz], color=zcmap(znorm(z)), lw=2 if z == Z_TOP else 1.4)
         ax.plot(NADIR, ref[:, top], color="k", lw=1.2, ls=":",
                 label="1300 m with the MCD profile itself")
-        for a, c in MARK:
+        for a in SELECTED:
             j = ia[a]
-            ax.axvline(a, color=c, lw=1, ls="--", alpha=0.7)
-            ax.plot(a, arr[j, top], "o", color=c, ms=6, zorder=5)
-            ax.annotate(f"θₙ {a}°, 1300 m: {arr[j, top]:.3f}\n(MCD profile {ref[j, top]:.3f})",
-                        (a, arr[j, top]), textcoords="offset points", xytext=(-8, 8),
-                        ha="right", fontsize=9.5, color=c, weight="bold")
+            ax.axvline(a, color="#08306b", lw=0.9, ls="--", alpha=0.6)
+            ax.plot(a, arr[j, top], "o", color="#08306b", ms=5, zorder=5)
+            ax.annotate(f"{arr[j, top]:.3f}", (a, arr[j, top]), textcoords="offset points",
+                        xytext=(0, 7), ha="center", fontsize=8.5, color="#08306b", weight="bold")
         nadir_axis(ax)
         ax.set_yscale("log")
         ax.set_title(f"{name} over all locations, seasons, times")
         ax.grid(alpha=0.3, which="both")
-        ax.legend(loc="upper left", fontsize=9)
+        ax.plot([], [], "o", color="#08306b", ms=5, label="τ from 1300 m at θₙ = 0–70°")
+        ax.legend(loc="lower right", fontsize=9)
     axs[0].set_ylabel("τ (0.67 µm)")
     sm = matplotlib.cm.ScalarMappable(norm=znorm, cmap=zcmap)
     cb = fig.colorbar(sm, ax=axs, pad=0.01, ticks=z_lines[1::2].tolist() + [0])
@@ -178,7 +181,7 @@ def main():
     fig, (a1, a2, a3) = plt.subplots(1, 3, figsize=(17, 5), constrained_layout=True)
     mean_col = columns_fine(zs_nat, ds.mean(("ls", "localtime", "lat", "lon")).values)
     mb0, mH, _ = fit_exp(mean_col)
-    i, l, a_, o_ = targ[ia[80], top]
+    i, l, a_, o_ = targ[ia[70], top]
     max_col = columns_fine(zs_nat, ds.isel(ls=i, localtime=l, lat=a_, lon=o_).values)
     for col, b0c, Hc, c, lab in ((mean_col, mb0, mH, "#cb181d", "mean of all columns"),
                                  (max_col, b0s[i, l, a_, o_], Hs[i, l, a_, o_], "#67000d",
@@ -220,13 +223,22 @@ def main():
           f"median rms(log) {np.median(rmss):.4f}; mean-column fit b0 = {mb0 * 1e3:.4f} km^-1, "
           f"H = {mH:.0f} m")
     print(f"flat closed-form check (max column, theta_n 60 deg, 1300 m): {flat:.4f} vs {E['mx'][ia[60], top]:.4f}")
+    rows = []
+    for a in SELECTED:
+        for z in SEL_Z0:
+            j, kz = ia[a], int(np.argmin(np.abs(Z0S - z)))
+            rows.append(dict(nadir_deg=a, z0_m=z,
+                             exp_min=E["mn"][j, kz], exp_mean=E["av"][j, kz], exp_max=E["mx"][j, kz],
+                             mcd_min=M["mn"][j, kz], mcd_mean=M["av"][j, kz], mcd_max=M["mx"][j, kz]))
+    pd.DataFrame(rows).to_csv(os.path.join(args.outdir, "fig6_tau_selected_angles.csv"),
+                              index=False, float_format="%.5f")
     print("theta_n, z0 = 1300 m   exponential min / mean / max   |   MCD profile min / mean / max")
-    for a in (0, 30, 45, 60, 70, 75, 80, 85, 88):
-        j = int(np.argmin(np.abs(NADIR - a)))
+    for a in SELECTED:
+        j = ia[a]
         print(f"  {a:>3} deg   {E['mn'][j, top]:.4f} / {E['av'][j, top]:.4f} / {E['mx'][j, top]:.4f}"
               f"   |   {M['mn'][j, top]:.4f} / {M['av'][j, top]:.4f} / {M['mx'][j, top]:.4f}")
-    i, l, a_, o_ = targ[ia[80], top]
-    print(f"maximum (theta_n 80 deg, 1300 m) at Ls {ls[i]:g}, {lt[l]:g} h, {glat[a_]}N {glon[o_]}E")
+    i, l, a_, o_ = targ[ia[70], top]
+    print(f"maximum (theta_n 70 deg, 1300 m) at Ls {ls[i]:g}, {lt[l]:g} h, {glat[a_]}N {glon[o_]}E")
     print(f"wrote figures to {args.outdir}")
 
 
